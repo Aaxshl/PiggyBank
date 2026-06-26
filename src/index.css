@@ -1,0 +1,84 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: #FFF5F9;
+    color: #1a1a2e;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4, h5 {
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply bg-candy-pink text-white font-bold py-2.5 px-5 rounded-2xl
+    hover:bg-pink-500 active:scale-95 transition-all duration-150
+    shadow-md hover:shadow-lg font-display;
+  }
+
+  .btn-secondary {
+    @apply bg-white text-gray-700 font-bold py-2.5 px-5 rounded-2xl
+    border-2 border-gray-200 hover:border-candy-pink hover:text-candy-pink
+    active:scale-95 transition-all duration-150 font-display;
+  }
+
+  .btn-ghost {
+    @apply text-gray-500 font-semibold py-2 px-4 rounded-xl
+    hover:bg-gray-100 active:scale-95 transition-all duration-150;
+  }
+
+  .card {
+    @apply bg-white rounded-3xl shadow-sm border border-gray-100 p-6;
+  }
+
+  .input-field {
+    @apply w-full bg-gray-50 border-2 border-gray-200 rounded-2xl px-4 py-3
+    text-gray-800 placeholder-gray-400 font-body
+    focus:outline-none focus:border-candy-pink focus:bg-white
+    transition-all duration-150;
+  }
+
+  .label {
+    @apply block text-sm font-bold text-gray-600 mb-1.5 font-display;
+  }
+
+  .progress-bar {
+    @apply h-3 rounded-full bg-gray-100 overflow-hidden;
+  }
+
+  .nav-item {
+    @apply flex items-center gap-3 px-4 py-3 rounded-2xl font-bold
+    text-gray-500 hover:bg-pink-50 hover:text-candy-pink
+    transition-all duration-150 cursor-pointer font-display;
+  }
+
+  .nav-item.active {
+    @apply bg-pink-50 text-candy-pink;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #ffc8dd; border-radius: 99px; }
+}
+
+/* Confetti pop animation */
+@keyframes confetti {
+  0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(-100px) rotate(720deg); opacity: 0; }
+}
+
+.confetti-piece {
+  animation: confetti 1s ease-out forwards;
+}
