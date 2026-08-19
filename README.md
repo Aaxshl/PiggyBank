@@ -214,8 +214,3 @@ savings-tracker/
 - Firebase API keys are safe to expose client-side (they identify the project, not grant admin access)
 - The real security comes from Firestore rules + Firebase Auth
 
----
-
-## 📄 License
-
-MIT

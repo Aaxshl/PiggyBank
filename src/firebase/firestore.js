@@ -9,9 +9,22 @@ import { db } from './config'
 export const goalsCollection = (uid) => collection(db, 'users', uid, 'goals')
 
 export const fetchGoals = async (uid) => {
-  const q = query(goalsCollection(uid), orderBy('createdAt', 'desc'))
-  const snap = await getDocs(q)
-  return snap.docs.map(d => ({ id: d.id, ...d.data() }))
+  try {
+    // Order by 'order' asc for drag-to-reorder support.
+    // Falls back to createdAt desc for existing goals that don't have 'order' set yet.
+    const q = query(goalsCollection(uid), orderBy('order', 'asc'))
+    const snap = await getDocs(q)
+    const withOrder = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+    // If none have an 'order' field, fall back to createdAt desc
+    if (withOrder.length > 0 && withOrder[0].order === undefined) {
+      throw new Error('no-order-field')
+    }
+    return withOrder
+  } catch {
+    const q = query(goalsCollection(uid), orderBy('createdAt', 'desc'))
+    const snap = await getDocs(q)
+    return snap.docs.map(d => ({ id: d.id, ...d.data() }))
+  }
 }
 
 export const addGoal = async (uid, goal) => {
@@ -46,6 +59,19 @@ export const deleteGoal = async (uid, goalId) => {
   await batch.commit()
 }
 
+/**
+ * Batch-updates the `order` field on a list of goals.
+ * @param {string} uid
+ * @param {Array<{id: string, order: number}>} orderedGoals
+ */
+export const reorderGoals = async (uid, orderedGoals) => {
+  const batch = writeBatch(db)
+  orderedGoals.forEach(({ id, order }) => {
+    batch.update(doc(db, 'users', uid, 'goals', id), { order })
+  })
+  await batch.commit()
+}
+
 // ─── TRANSACTIONS ─────────────────────────────────────────────────────────────
 
 export const txCollection = (uid) => collection(db, 'users', uid, 'transactions')
@@ -67,8 +93,9 @@ export const addTransaction = async (uid, tx) => {
   const goalSnap = await getDoc(goalRef)
   if (goalSnap.exists()) {
     const current = goalSnap.data().savedAmount || 0
+    // Clamp to 0 — withdrawals cannot push savedAmount below zero
     await updateDoc(goalRef, {
-      savedAmount: current + tx.amount,
+      savedAmount: Math.max(0, current + tx.amount),
       updatedAt: serverTimestamp(),
     })
   }

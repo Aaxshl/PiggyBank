@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState, useCallback } from 'react'
 import { useAuth } from './AuthContext'
 import {
-  fetchGoals, addGoal, updateGoal, deleteGoal,
+  fetchGoals, addGoal, updateGoal, deleteGoal, reorderGoals as fsReorderGoals,
   fetchTransactions, addTransaction, deleteTransaction, updateTransaction,
   fetchMonthlyPlans, upsertMonthlyPlan,
 } from '../firebase/firestore'
@@ -38,7 +38,7 @@ export const DataProvider = ({ children }) => {
 
   // ── Goals ──
   const createGoal = async (data) => {
-    const id = await addGoal(user.uid, data)
+    const id = await addGoal(user.uid, { ...data, order: goals.length })
     await loadAll()
     return id
   }
@@ -49,6 +49,13 @@ export const DataProvider = ({ children }) => {
   const removeGoal = async (id) => {
     await deleteGoal(user.uid, id)
     await loadAll()
+  }
+  const reorderGoals = async (orderedIds) => {
+    // Optimistically update local state immediately for a snappy feel
+    const reordered = orderedIds.map(id => goals.find(g => g.id === id)).filter(Boolean)
+    setGoals(reordered)
+    // Persist to Firestore
+    await fsReorderGoals(user.uid, orderedIds.map((id, index) => ({ id, order: index })))
   }
 
   // ── Transactions ──
@@ -89,7 +96,7 @@ export const DataProvider = ({ children }) => {
   return (
     <DataContext.Provider value={{
       goals, transactions, monthlyPlans, loading,
-      createGoal, editGoal, removeGoal,
+      createGoal, editGoal, removeGoal, reorderGoals,
       logTransaction, removeTransaction, editTransaction,
       savePlan,
       getGoalTransactions, getMonthlyActual, getPlan,

@@ -73,12 +73,14 @@
   ::-webkit-scrollbar-thumb { background: #ffc8dd; border-radius: 99px; }
 }
 
-/* Confetti pop animation */
-@keyframes confetti {
-  0% { transform: translateY(0) rotate(0deg); opacity: 1; }
-  100% { transform: translateY(-100px) rotate(720deg); opacity: 0; }
+/* Confetti animations — burst in all directions */
+@keyframes confetti-up {
+  0%   { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
+  60%  { opacity: 1; }
+  100% { transform: translate(var(--tx, 0px), var(--ty, -120px)) rotate(var(--rot, 540deg)) scale(0.4); opacity: 0; }
 }
 
 .confetti-piece {
-  animation: confetti 1s ease-out forwards;
+  position: absolute;
+  animation: confetti-up 1.2s cubic-bezier(0.23, 1, 0.32, 1) forwards;
 }

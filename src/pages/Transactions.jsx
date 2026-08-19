@@ -114,8 +114,8 @@ export default function Transactions() {
           <span className="text-sm text-gray-500 font-body">
             Showing {filtered.length} transaction{filtered.length !== 1 ? 's' : ''}
           </span>
-          <span className="font-display font-bold text-candy-pink text-lg">
-            {formatCurrency(totalFiltered, sym)}
+          <span className={`font-display font-bold text-lg ${totalFiltered >= 0 ? 'text-candy-pink' : 'text-red-500'}`}>
+            {totalFiltered >= 0 ? '' : '−'}{formatCurrency(Math.abs(totalFiltered), sym)}
           </span>
         </div>
       )}
@@ -179,9 +179,20 @@ export default function Transactions() {
                         <span className="text-gray-500 font-body text-xs">{tx.note || '—'}</span>
                       </td>
                       <td className="py-3.5 px-5 text-right">
-                        <span className="font-bold font-display" style={{ color: color.hex }}>
-                          +{formatCurrency(tx.amount, sym)}
-                        </span>
+                        {tx.amount < 0 ? (
+                          <div className="flex flex-col items-end gap-0.5">
+                            <span className="font-bold font-display text-red-500">
+                              −{formatCurrency(Math.abs(tx.amount), sym)}
+                            </span>
+                            <span className="text-[10px] font-bold bg-red-100 text-red-500 px-1.5 py-0.5 rounded-full font-display">
+                              Withdrawal
+                            </span>
+                          </div>
+                        ) : (
+                          <span className="font-bold font-display" style={{ color: color.hex }}>
+                            +{formatCurrency(tx.amount, sym)}
+                          </span>
+                        )}
                       </td>
                       <td className="py-3.5 px-5">
                         <div className="flex gap-1 justify-end">

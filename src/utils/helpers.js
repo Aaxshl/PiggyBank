@@ -1,4 +1,4 @@
-import { format, addMonths, differenceInMonths, parseISO, isValid } from 'date-fns'
+import { format, addMonths, differenceInMonths, differenceInCalendarDays, parseISO, isValid } from 'date-fns'
 
 export const CURRENCIES = [
   { code: 'PHP', symbol: '₱', name: 'Philippine Peso' },
@@ -72,3 +72,41 @@ export const GOAL_COLORS = [
 export const getGoalColor = (index) => GOAL_COLORS[index % GOAL_COLORS.length]
 
 export const GOAL_EMOJIS = ['🎯', '🏠', '✈️', '🚗', '📚', '💻', '💍', '🎓', '🏖️', '💪', '🎮', '🌟']
+
+/**
+ * Returns urgency status for a goal based on its deadline and recent savings rate.
+ * @param {object} goal - The goal object (needs targetDate, savedAmount, targetAmount)
+ * @param {number} recentMonthlyActual - How much the user actually saved last month for this goal
+ * @returns {{ level: 'ok'|'behind'|'soon'|'overdue'|'none', label: string, color: string, emoji: string }}
+ */
+export const getUrgencyStatus = (goal, recentMonthlyActual = 0) => {
+  if (!goal.targetDate || goal.savedAmount >= goal.targetAmount) {
+    return { level: 'none', label: '', color: '', emoji: '' }
+  }
+
+  const now = new Date()
+  const target = parseISO(goal.targetDate)
+  if (!isValid(target)) return { level: 'none', label: '', color: '', emoji: '' }
+
+  const daysLeft = differenceInCalendarDays(target, now)
+  const monthsLeft = differenceInMonths(target, now)
+  const remaining = Math.max(0, (goal.targetAmount || 0) - (goal.savedAmount || 0))
+
+  if (daysLeft < 0) {
+    return { level: 'overdue', label: 'Overdue', color: '#ef4444', emoji: '🚨' }
+  }
+
+  if (daysLeft <= 31) {
+    return { level: 'soon', label: 'Due soon', color: '#f97316', emoji: '⏰' }
+  }
+
+  if (monthsLeft > 0) {
+    const requiredMonthly = remaining / monthsLeft
+    // Behind if last month's savings covered less than 70% of what's needed
+    if (recentMonthlyActual < requiredMonthly * 0.7) {
+      return { level: 'behind', label: 'Behind pace', color: '#f59e0b', emoji: '⚠️' }
+    }
+  }
+
+  return { level: 'ok', label: 'On track', color: '#06D6A0', emoji: '✅' }
+}
